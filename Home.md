@@ -1,1 +1,185 @@
-Welcome to the SpectrumAnalyzer wiki!
+# About SpectrumAnalyzer
+
+SpectrumAnalyzer was created because, since childhood, I liked watching the "jumping bars" moving in sync with music on my Technics EC-EH550 stereo system. Unfortunately, modern audio equipment with built-in spectrum analyzers is no longer available. There are many visualizer apps online, but they usually have limitations: they offer only a few adjustable parameters, which quickly become boring, or they rely on microphone input — which is not ideal because it picks up ambient noise, room echo, and the microphone changes the frequency response. SpectrumAnalyzer in its basic version works well with a microphone, but it is also easy to run on a Raspberry Pi, where you can capture audio samples from an optical input. I use a HiFiBerry DAC + DSP board for this purpose. One of the strengths of the application is its flexibility — users can freely modify colors and frequency bands. The app may not look spectacular yet, but it has great potential for experimentation and educational purposes. It helps new users easily get familiar with digital signal processing (DSP) and graphics programming.
+
+---
+
+# SpectrumAnalyzer architecture
+![SpectrumAnalyzer architecture](https://github.com/user-attachments/assets/7df13dbb-58de-47f7-8432-3631ef989950)
+
+The most important class in the program is **AudioSpectrumAnalyzer**. It manages the whole process using several threads that run in parallel to efficiently process data. These threads are:
+
+- **samplesUpdater** – this thread is responsible for collecting data. It repeatedly calls the `getData()` function from the `audioConfig.py` file. The data doesn’t have to come directly from hardware — it can be any kind of signal, depending on what the user implements in `audioConfig.py`. The collected samples are then put into a queue.
+
+- **fftCalculator** – this thread takes samples from the queue, applies a signal window (from `config.py`, using `getSignalWindow()`), and calculates the FFT using the FFTW library. It also uses Welch’s method, which increases the number of frames per second (FPS) by analyzing overlapping segments of the signal.
+
+- **processing** – this thread processes the frequency-domain data. It calculates amplitude correction and signal power, then filters the data through max hold (to keep peak values), data averaging, and data smoothing. The processed data is then placed into another queue.
+
+- **drafter** – this thread converts the dBFS levels into offsets that are sent to the graphics card to generate new vertex positions for the bars on the screen.
+
+- **flowController** – this thread monitors the FPS and adjusts the overlapping used in Welch’s method. This adaptive algorithm automatically increases or decreases the number of frames depending on the hardware performance, making the program run smoothly on both strong and weak devices.
+
+
+---
+
+# Overview of audioConfig.py
+
+This file handles input configuration and data acquisition for the SpectrumAnalyzer program.
+While it is primarily designed for capturing audio input from hardware devices, it can be adapted for other types of input signals as well. The module initializes the input stream with parameters such as data length and sampling rate (usually provided from config.py), and provides a function to read and unpack raw data from the input device, typically stereo audio channels (left and right). Importantly, this file can be modified or replaced to simulate input data instead of reading from actual hardware. This makes it a valuable tool for testing, debugging, and experimenting with digital signal processing (DSP) algorithms without requiring real hardware input. Users can generate synthetic signals (e.g., sine waves, test patterns) or feed in data from alternative sources such as wave files or sensor devices like accelerometers. This flexibility allows developers and hobbyists to easily prototype and validate DSP techniques, explore different input scenarios, and ensure the program behaves as expected under various conditions — all without the need for a physical audio input device.
+
+---
+
+## Audio Input Device
+
+### Initialization
+
+- **Function:** `initialize(dataLength, samplingRate)`  
+- **Description:** This function prepares the hardware or data source to capture chunks of data of size dataLength at the specified samplingRate. It opens an input stream using PyAudio configured for 16-bit stereo input and sets up the system to collect data in real-time. Although designed for audio input, this function is flexible — users can replace or extend it to work with other data sources, such as reading from a WAV file, accelerometer data, or any other stream. 
+- **Default value:** True on success
+
+### Collecting data from hardware
+
+- **Function:** `getData()`  
+- **Description:** This function reads a block of data from the input device. The data contains samples for both left and right audio channels (stereo). It converts the raw bytes into a list of 16-bit signed numbers, alternating between left and right channel samples. This way, you get the latest stereo audio data ready to use.
+- **Default value:** *(Gets the latest data from hardware for left and right channels.)*
+
+---
+
+# Overview of config.py
+
+The file config.py contains the core configuration functions for the SpectrumAnalyzer program.  
+It defines window sizes, sampling parameters, colors, and shader code for visualization.
+
+---
+
+## Window Settings
+
+### Fullscreen Default State
+
+- **Function:** `getDefaultFullscreenState()`  
+- **Description:** Determines whether the SpectrumAnalyzer application starts in fullscreen mode by default. Users can choose this to enable fullscreen startup automatically. This is especially useful on devices like Raspberry Pi, where fullscreen improves user experience and system integration.
+- **Default value:** `False` (starts in windowed mode)
+
+### Maximized Window Size
+
+- **Functions:** `getMaximizedWindowHorizontalSize() and getMaximizedWindowVerticalSize`  
+- **Description:** The user can select the fullscreen resolution. This is particularly useful on devices like the Raspberry Pi, where the maximum resolution may cause performance issues. Allowing users to lower the resolution can improve application responsiveness and ensure smoother performance.
+- **Default value:** 1920×1080
+
+### Normal Window Size
+
+- **Function:** `getNormalWindowHorizontalSize() and getNormalWindowVerticalSize`  
+- **Description:** The initial window size when the application starts in windowed mode. This setting ensures that the strips always look the way the user wants, providing a consistent visual layout without the need for manual resizing after launch.
+- **Default value:** 1280×512
+
+---
+
+## Sampling and Signal Parameters
+
+### Number of Samples
+- **Function:** `getNumberOfSamples()` 
+- **Description:** Users can adjust the number of audio samples processed each time to find the best setup for them. Using fewer than 4096 samples makes the display smoother and more responsive but lowers the detail at low frequencies. For example, with fewer samples, it becomes harder to distinguish between very close frequencies like 20 Hz and 30 Hz. Increasing the number of samples improves frequency detail but can make the program less responsive.
+
+- **Default value:** 4096
+
+### Sampling Rate
+- **Function:** `getSamplingRate()` 
+- **Description:**  This parameter is rarely changed but can be useful when analyzing audio at non-standard sample rates. It also allows experimenting with oversampling or downsampling (which PyAudio supports). Additionally, you might need to adjust it when connecting external devices with different sampling frequencies.
+- **Default value:** 44100 Hz
+
+### Desired Frame Rate
+- **Function:** `getDesiredFrameRate()` 
+- **Description:**  Sets the target number of frames per second (FPS) displayed on the screen. Since the number of samples and sampling rate limit how frequently new data can be processed, the program increases the frame rate by using overlapping. For example, with 4096 samples at a 44100 Hz sampling rate, the default frame rate is about 11 FPS. To reach higher rates like 60 FPS, the program applies Welch’s method, processing overlapping segments of the signal to effectively analyze more data per second. This parameter also allows adjusting the application to run smoothly on hardware with limited performance, such as a Raspberry Pi, which may struggle with higher frame rates, especially at higher resolutions.
+- **Default value:** 60 FPS  
+
+
+### Number of Signals for Averaging:
+- **Function:** `getNumberOfSignalsForAveraging()` 
+- **Description:** This parameter controls how many signal samples are averaged together to produce the displayed output. Increasing the number of signals for averaging results in smoother, more stable visualizations by reducing short-term fluctuations. However, it also introduces a slight delay in responsiveness. Lower values make the output more immediate and reactive but can appear more “jumpy.”
+- **Default value:** 
+
+### Number of Signals for Max Hold:
+- **Function:** `getNumberOfSignalsForMaxHold()` 
+- **Description:** Defines how many of the recent signal frames are considered when calculating the maximum hold value. This affects how quickly the displayed peak values update and start to drop, making the peak indicators appear either more stable or more dynamic.- **Default value:** 5
+
+### Alpha Factor for Smoothing:
+- **Function:** `getAlphaFactorForSmoothing()` 
+- **Description:** Controls the amount of smoothing applied to the signal visualization. A lower alpha factor results in a smoother and more stable display, but with slower response to rapid changes. A higher alpha makes the visualization more responsive and sensitive to signal variations, although it may result in a more flickery or unstable display.
+- **Default value:** 0.2
+
+
+### Signal Window:
+- **Function:** `getSignalWindow()` 
+- **Description:** Users can apply a custom window function to the signal before frequency analysis, which allows for experimentation with different windowing techniques and their impact on the result. This offers flexibility in shaping the signal to reduce artifacts like spectral leakage. For example, you can use window functions from the scipy.signal module—such as Hamming, Blackman, or Kaiser—to tailor the analysis to your specific needs.
+- **Default value:** Hanning window
+
+### Scaling factor:
+- **Function:** `getScalingFactor()` 
+- **Description:** Adjusts the amplitude of the signal after windowing to ensure the signal level remains accurate, since different window functions can alter the overall amplitude.
+- **Default value:** Calculates and returns the amplitude correction based on the average value of the window.
+
+
+### Offset factor:
+- **Function:** `getOffsetFactor()` 
+- **Description:** Allows precise adjustment of the signal amplitude, useful when working with external devices or simply to raise the signal level if the displayed bars on the screen appear too low.
+- **Default value:** 0
+
+
+
+---
+
+## Visual Settings
+ 
+### Selecting frequencies / Number of bars:
+- **Function:** `getFrequencies()` 
+- **Description:** This function returns a list of target frequencies (in Hz) that the application will attempt to visualize using vertical bars on the screen. However, it’s important to understand that the actual signal analysis is carried out using an FFT (Fast Fourier Transform), whose frequency resolution is determined by two key parameters: the number of samples (getNumberOfSamples()) and the sampling rate (getSamplingRate()). For example, if you use 4096 samples with a sampling rate of 44100 Hz, the frequency resolution of the FFT is approximately 10.77 Hz (calculated by dividing the sampling rate by the number of samples, i.e., 44100 / 4096). This means that the FFT output only includes energy values at specific, evenly spaced frequency steps — also known as FFT bins — such as 0 Hz, 10.77 Hz, 21.55 Hz, 32.32 Hz, 43.09 Hz, and so on. When you define a list of frequencies using getFrequencies(), the application maps each requested frequency to the nearest available FFT bin. As a result, if multiple frequencies are too close together (for example, 40 Hz, 41 Hz, and 43 Hz), they may all get mapped to the same bin — such as 43.09 Hz — and thus produce identical or nearly identical visual bars on the screen. The number of bars shown in the visualization is equal to the number of frequencies returned by this function, but this does not improve the frequency resolution of the signal analysis. The FFT is always computed over the full spectrum based on the sample size and sampling rate. Increasing the number of requested frequencies only determines how many bars are drawn and which FFT bins are sampled — not how precisely the signal is analyzed. 
+- **Default value:** (20 40 60 ... When analyzing sound, the function usually returns a list of frequencies where low frequencies are represented by closely spaced values to better distinguish subtle differences, while higher frequencies are spaced farther apart since fine details are harder to perceive. However, this approach is common but not mandatory — the frequency spacing can be adjusted based on specific needs or preferences.)
+
+### Static lines color:
+- **Function:** `getColorOfStaticLines()` 
+- **Description:** Allows you to customize the color (RGB) and transparency of static lines that remain constant on the display.
+- **Default value:** (0.15,0.15,0.15,0.15)
+
+### Horizontal Line Positions in dBFS:
+- **Function:** `getHorizontalLinePositions()` 
+- **Description:** Lets the user define how many horizontal lines are shown on the display and at which signal power levels (in dBFS) they appear. This allows for precise customization of the scale and visual reference points in the signal visualization.
+- **Default value:** –6.02, –12.04, –18.06, ..., –90.30 dBFS
+
+### Rectangle colors for vertices:
+- **Function:** `getColorsOfRectangle()` 
+- **Description:** Each bar (rectangle) on the screen is made up of 4 corners (vertices). You can set a separate color for each vertex using RGBA values — where R is red, G is green, B is blue, and A stands for transparency. The GPU then smoothly blends the colors between the corners, allowing you to easily control the appearance of each bar, for example by creating smooth color gradients from top to bottom.
+- **Default value:** RGBA color (Red, Green, Blue, Transparency) for each vertex
+
+### Small rectangle colors for vertices:
+- **Function:** `getColorsOfDynamicMaxHoldRectangle()` 
+- **Description:** Uses the same method of assigning RGBA colors to each of the 4 rectangle vertices as for the main bars. This time, however, it applies to the small visual elements that hold and display the peak (max hold) values over time. By setting the vertex colors, you can control the appearance of these peak indicators, including gradients and transparency.
+- **Default value:** RGBA color (Red, Green, Blue, Transparency) for each vertex
+
+### Dynamic Max Hold visibility state
+- **Function:** `getDynamicMaxHoldVisibilityState()` 
+- **Description:** Toggles the visibility of on-screen elements that display the peak (max hold) values over time. When enabled, small markers show the highest recent signal levels.
+- **Default value:** True
+
+### Dynamic Max Hold rectangle height
+- **Function:** `getDynamicMaxHoldRectangleHeightInPercentOfScreenSize()` 
+- **Description:** Allows the user to control the height of the rectangles that represent dynamic max hold values. The value is given as a percentage of the screen height — for example, 1 means the rectangle will be 1% of the total screen height.
+- **Default value:** 0.8
+
+### Dynamic Max Hold speed of falling
+- **Function:** `getDynamicMaxHoldSpeedOfFalling()` 
+- **Description:** Sets how fast the max hold markers decrease in value, affecting the speed at which the peak indicators move downward.
+- **Default value:** 900
+
+### Dynamic Max Hold falling acceleration
+- **Function:** `getDynamicMaxHoldAccelerationStateOfFalling()` 
+- **Description:** Determines whether the max hold elements fall with acceleration or at a constant speed. This gives the user control over the visual behavior and final effect of the peak indicators.
+- **Default value:** True
+
+
+---
+### Fragment Shader Code (GLSL)
+- **Function:** `getAdvancedColorSettings()` 
+- **Description:** The application first determines how many frequency bins are defined by the user, based on the number of frequencies provided by the getFrequencies() function. Then, it divides the screen into the same number of vertical bars — one for each frequency. Each bar is built using two triangles (6 vertices), which form a rectangle defined by 4 unique corner points in 2D space (x, y). These bars are then sent to the GPU with their initial positions. At this stage, all bars are evenly spaced and aligned. As the application analyzes the audio (or other signal) in real time, it calculates the power of each frequency. Based on this power, the height or vertical position of each bar is updated dynamically to reflect the current signal strength. The vertex shader updates the positions of the bar's corners depending on the signal’s power for that frequency. The GPU then fills in all the pixels between those corners by generating fragments — and each of these fragments is processed by the fragment shader. One of the values the fragment shader receives is calculatedPosition, which (in simplified terms) tells it how high up the current pixel is within its rectangle. This vertical position is used to control how the pixel will be colored. In addition, the shader receives vertColor values — these are colors assigned to each corner of the rectangle using application-side functions like getColorsOfRectangle() and getColorsOfDynamicMaxHoldRectangle(). The GPU automatically blends these colors across the surface of the rectangle, so each pixel gets its own color depending on where it lies. Inside the fragment shader, this blended color is combined with a vertical color gradient that transitions from blue → cyan → green → yellow → red, depending on the pixel’s height within the bar. This results in vibrant and informative color transitions that follow the signal in real time. Users can adjust the rectangle corner colors directly in the application to experiment with color effects. And because the shader computes colors for each pixel independently, there’s a lot of flexibility for customization. More advanced users can even edit the shader code to fully control how colors behave. All of this runs on the GPU, which executes the fragment shader for every pixel of every bar in parallel. This makes the visualization extremely fast and smooth — even when rendering many bars at once. This method not only results in dynamic and responsive visualizations, but also allows users to experiment and learn how shaders and GPU parallelism work in real-time graphics.
+
+---
+
