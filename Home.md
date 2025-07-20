@@ -336,28 +336,192 @@ def getColorsOfRectangle(vertex):
 
 
 ### Example 7
-[config7.txt](https://github.com/user-attachments/files/21334093/config7.txt)
 
-<img width="1280" height="512" alt="Drawing7" src="https://github.com/user-attachments/assets/2e214e1c-819d-40e3-989c-540d3adf0ffe" />
+- **Changed functions:** 
+```python
+
+# Each rectangle consists of 2 triangles
+
+# 3_____ 2   2
+# |     /   /|
+# |    /   / |
+# |   /   /  |
+# |  /   /   |
+# | /   /    |
+# |/   /_____|
+# 0   0      1
+
+def getColorsOfRectangle(vertex):
+    match vertex:
+        case 0:
+            return (0, 0,1,1) # blue
+        case 1:
+            return (1,0,0,1)  # red
+        case 2:
+            return (1,0,0,1)  # red
+        case 3:
+            return (0,0,1,1)  # blue
+
+```
+
+- **Description:** Similar to the previous example, we modify the getColorsOfRectangle() function, but this time the colors are reversed: the vertices on the left side are blue, while the vertices on the right side are red. This way, the bars are colored in the opposite way.
+- **Picture:** <img width="1280" height="512" alt="Drawing7" src="https://github.com/user-attachments/assets/2e214e1c-819d-40e3-989c-540d3adf0ffe" />
+
+- **Config:** [config7.txt](https://github.com/user-attachments/files/21334093/config7.txt)
+  
+
+
 
 ### Example 8
 
-[config8.txt](https://github.com/user-attachments/files/21334095/config8.txt)
+- **Changed functions:** 
+```python
 
-<img width="1280" height="512" alt="Drawing8" src="https://github.com/user-attachments/assets/1eda3a4c-d294-4e38-a600-6f1be60b10ca" />
+# Each rectangle consists of 2 triangles
+
+# 3_____ 2   2
+# |     /   /|
+# |    /   / |
+# |   /   /  |
+# |  /   /   |
+# | /   /    |
+# |/   /_____|
+# 0   0      1
+
+def getColorsOfRectangle(vertex):
+    match vertex:
+        case 0:
+            return (1,0,0,1) # red
+        case 1:
+            return (1,0,0,1) # red
+        case 2:
+            return (0,0,1,1) # blue
+        case 3:
+            return (0,0,1,1) # blue
+
+```
+
+- **Description:** This time, the bottom vertices are red while the top vertices are blue. The color transition occurs vertically.
+- **Picture:** <img width="1280" height="512" alt="Drawing8" src="https://github.com/user-attachments/assets/1eda3a4c-d294-4e38-a600-6f1be60b10ca" />
+- **Config:** [config8.txt](https://github.com/user-attachments/files/21334095/config8.txt)
 
 ### Example 9
 
-[config9.txt](https://github.com/user-attachments/files/21334096/config9.txt)
-<img width="1280" height="512" alt="Drawing9" src="https://github.com/user-attachments/assets/53904a7e-c56d-415f-9025-e837c662fe0d" />
+- **Changed functions:** 
+```python
+
+# Each rectangle consists of 2 triangles
+
+# 3_____ 2   2
+# |     /   /|
+# |    /   / |
+# |   /   /  |
+# |  /   /   |
+# | /   /    |
+# |/   /_____|
+# 0   0      1
+
+def getColorsOfRectangle(vertex):
+    match vertex:
+        case 0:
+            return (0,0,1,1) # blue
+        case 1:
+            return (0,0,1,1) # blue
+        case 2:
+            return (1,0,0,1) # red
+        case 3:
+            return (1,0,0,1) # red
+
+```
+
+- **Description:** Similar to the previous case, but reversed: the bottom vertices are blue and the top vertices are red. Again, you can see a vertical transition between the colors.
+- **Picture:** <img width="1280" height="512" alt="Drawing9" src="https://github.com/user-attachments/assets/53904a7e-c56d-415f-9025-e837c662fe0d" />
+- **Config:** [config9.txt](https://github.com/user-attachments/files/21334096/config9.txt)
 
 ### Example 10
-[config10.txt](https://github.com/user-attachments/files/21334097/config10.txt)
-<img width="1280" height="512" alt="Drawing10" src="https://github.com/user-attachments/assets/658b2872-8322-48d8-8670-0618fc5708af" />
+
+- **Changed functions:** 
+```python
+
+# Each rectangle consists of 2 triangles
+
+# 3_____ 2   2
+# |     /   /|
+# |    /   / |
+# |   /   /  |
+# |  /   /   |
+# | /   /    |
+# |/   /_____|
+# 0   0      1
+
+def getColorsOfRectangle(vertex):
+    match vertex:
+        case 0:
+            return (0, 0,1,1) # blue
+        case 1:
+            return (0,0,0.2,1) # dark blue
+        case 2:
+            return (0,0,0.2,1) # dark blue
+        case 3:
+            return (0,0,1,1)  #  blue
+```
+
+- **Description:** The right side of the bar features a deep blue, while the left side is a lighter blue. By adjusting the color shades, we can simulate a sense of three-dimensional depth, despite the bars being 2D.
+- **Picture:** <img width="1280" height="512" alt="Drawing10" src="https://github.com/user-attachments/assets/658b2872-8322-48d8-8670-0618fc5708af" />
+- **Config:** [config10.txt](https://github.com/user-attachments/files/21334097/config10.txt)
+
+
+
 
 ### Example 11
-[config11.txt](https://github.com/user-attachments/files/21334100/config11.txt)
-<img width="1280" height="512" alt="Drawing11" src="https://github.com/user-attachments/assets/88b65a2b-1f25-41e5-8a69-4ad573b9eaf9" />
+
+- **Changed functions:** 
+```python
+#if you get errors after modification please find following log with error msg: "VS log:"
+def getAdvancedColorSettings():
+    return '''#version 330 core
+
+        in vec4 calculatedPosition;
+        in vec4 vertColor;
+        out vec4 Color;
+
+        void main()
+        {
+            vec4 tmpColor;
+
+            float t = clamp(calculatedPosition.y, -1.0, 1.0);
+
+            //Move position from [-1,1] to [0,1]
+            float y = (t + 1.0) * 0.5;
+
+            vec4 red    = vec4(1.0, 0.0, 0.0,1);
+            vec4 yellow = vec4(1.0, 1.0, 0.0,1);
+            vec4 green  = vec4(0.0, 1.0, 0.0,1);
+            vec4 cyan   = vec4(0.0, 1.0, 1.0,1);
+            vec4 blue   = vec4(0.0, 0.0, 1.0,1);
+
+            //Use 4 segments: [0,0.25), [0.25,0.5), [0.5,0.75), [0.75,1.0]
+
+            tmpColor = mix(blue, cyan, smoothstep(0.0, 0.25, y));
+            tmpColor = mix(tmpColor ,green, smoothstep(0.25,0.5, y));
+            tmpColor = mix(tmpColor ,yellow, smoothstep(0.5,0.75, y));
+            tmpColor = mix(tmpColor ,red, smoothstep(0.75,1, y));
+
+            
+
+            // removing:  Color = mix(tmpColor, vertColor, 0.4);
+            // adding:
+            Color = tmpColor;
+        }
+        '''
+```
+
+- **Description:** In this case, the line of code responsible for mixing the colors returned by the getColorsOfRectangle() function has been removed, so we only have the colors defined by this code. The operation of this code might seem complex, especially since it runs on the graphics card. In simple terms, this code is executed for every pixel inside the bar, painting each pixel individually. calculatedPosition has two dimensions: x and y. We get the pixel’s position within the bar, and based on this position, we select the pixel’s color. First, we transform the position from the range [-1, 1] to [0, 1] because it is more convenient for further calculations. Next, if the pixel’s position in the bar is between 0 and 25% of the screen height, we choose a color between blue and cyan based on this. The function smoothstep(0.0, 0.25, y) checks if y is between 0 and 0.25; if it is, it returns values between 0 and 1, which are then passed to the mix(blue, cyan, 0-1) function. This way, mix knows how much blue and how much cyan to blend. If the value is greater than 0.25, mix returns cyan. Similarly, with the step mix(tmpColor, green, smoothstep(0.25, 0.5, y)), the smoothstep(0.25, 0.5, y) checks if y is between 0.25 and 0.5; if it is below, it returns 0 (so mix returns tmpColor), if above, it returns green, and so on. Thanks to this, the screen height is divided into 4 color segments.
+- **Picture:** <img width="1280" height="512" alt="Drawing11" src="https://github.com/user-attachments/assets/88b65a2b-1f25-41e5-8a69-4ad573b9eaf9" />
+
+- **Config:** [config11.txt](https://github.com/user-attachments/files/21334100/config11.txt)
+
+
 
 ### Example 12
 
