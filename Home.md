@@ -519,14 +519,55 @@ def getAdvancedColorSettings():
 - **Description:** In this case, the line of code responsible for mixing the colors returned by the getColorsOfRectangle() function has been removed, so we only have the colors defined by this code. The operation of this code might seem complex, especially since it runs on the graphics card. In simple terms, this code is executed for every pixel inside the bar, painting each pixel individually. calculatedPosition has two dimensions: x and y. We get the pixel’s position within the bar, and based on this position, we select the pixel’s color. First, we transform the position from the range [-1, 1] to [0, 1] because it is more convenient for further calculations. Next, if the pixel’s position in the bar is between 0 and 25% of the screen height, we choose a color between blue and cyan based on this. The function smoothstep(0.0, 0.25, y) checks if y is between 0 and 0.25; if it is, it returns values between 0 and 1, which are then passed to the mix(blue, cyan, 0-1) function. This way, mix knows how much blue and how much cyan to blend. If the value is greater than 0.25, mix returns cyan. Similarly, with the step mix(tmpColor, green, smoothstep(0.25, 0.5, y)), the smoothstep(0.25, 0.5, y) checks if y is between 0.25 and 0.5; if it is below, it returns 0 (so mix returns tmpColor), if above, it returns green, and so on. Thanks to this, the screen height is divided into 4 color segments.
 - **Picture:** <img width="1280" height="512" alt="Drawing11" src="https://github.com/user-attachments/assets/88b65a2b-1f25-41e5-8a69-4ad573b9eaf9" />
 
-- **Config:** [config11.txt](https://github.com/user-attachments/files/21334100/config11.txt)
+- **Config:** [config11.txt](https://github.com/user-attachments/files/21334919/config11.txt)
+
 
 
 
 ### Example 12
 
-[config12.txt](https://github.com/user-attachments/files/21334103/config12.txt)
-<img width="1280" height="512" alt="Drawing12" src="https://github.com/user-attachments/assets/d95c7e8b-ab8e-4e97-bc8c-0fe739dc295b" />
+- **Changed functions:** 
+```python
+
+def getAdvancedColorSettings():
+    return '''#version 330 core
+
+        in vec4 calculatedPosition;
+        in vec4 vertColor;
+        out vec4 Color;
+
+        void main()
+        {
+            vec4 tmpColor;
+
+            float t = clamp(calculatedPosition.x, -1.0, 1.0); //changing y to x
+
+            //Move position from [-1,1] to [0,1]
+            float y = (t + 1.0) * 0.5;
+
+            vec4 red    = vec4(1.0, 0.0, 0.0,1);
+            vec4 yellow = vec4(1.0, 1.0, 0.0,1);
+            vec4 green  = vec4(0.0, 1.0, 0.0,1);
+            vec4 cyan   = vec4(0.0, 1.0, 1.0,1);
+            vec4 blue   = vec4(0.0, 0.0, 1.0,1);
+
+            //Use 4 segments: [0,0.25), [0.25,0.5), [0.5,0.75), [0.75,1.0]
+
+            tmpColor = mix(blue, cyan, smoothstep(0.0, 0.25, y));
+            tmpColor = mix(tmpColor ,green, smoothstep(0.25,0.5, y));
+            tmpColor = mix(tmpColor ,yellow, smoothstep(0.5,0.75, y));
+            tmpColor = mix(tmpColor ,red, smoothstep(0.75,1, y));
+
+            Color = tmpColor;
+
+        }
+        '''
+
+```
+
+- **Description:** Similar to before, but this time we check the x-position of the pixel on the screen. If the position is near 100% of the screen width, the pixel is colored red; if it’s near 0%, it’s colored blue.
+- **Picture:** <img width="1280" height="512" alt="Drawing12" src="https://github.com/user-attachments/assets/d95c7e8b-ab8e-4e97-bc8c-0fe739dc295b" />
+- **Config:** [config12.txt](https://github.com/user-attachments/files/21334918/config12.txt)
 
 
 
