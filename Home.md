@@ -186,20 +186,41 @@ It defines window sizes, sampling parameters, colors, and shader code for visual
 
 ### Example 1
 
-[config1.txt](https://github.com/user-attachments/files/21334024/config1.txt)
-<img width="1280" height="512" alt="Drawing1" src="https://github.com/user-attachments/assets/a0a98d55-c578-4493-80b8-421b9f5fcd9f" />
+- **Changed functions:** none
+- **Description:** This is the default view in version 1.9. It will serve as the basis for further changes.
+- **Picture:**  <img width="1280" height="512" alt="Drawing1" src="https://github.com/user-attachments/assets/a0a98d55-c578-4493-80b8-421b9f5fcd9f" />
+
+- **Config:** [config1.txt](https://github.com/user-attachments/files/21334024/config1.txt) 
+
 
 ### Example 2
 
-[config2.txt](https://github.com/user-attachments/files/21334082/config2.txt)
+- **Changed functions:**
+```python
+def getDynamicMaxHoldVisibilityState():
+    return False
+```
+- **Description:** This is one of the easiest settings to modify. By returning False instead of True, the dynamic max hold rectangles (which store peak values) will no longer be displayed.
+- **Picture:**  <img width="1280" height="512" alt="Drawing2" src="https://github.com/user-attachments/assets/9d8eee9b-c61d-4ab5-9be1-9f8432b2af56" />
+- **Config:** [config2.txt](https://github.com/user-attachments/files/21334082/config2.txt)
 
-<img width="1280" height="512" alt="Drawing2" src="https://github.com/user-attachments/assets/9d8eee9b-c61d-4ab5-9be1-9f8432b2af56" />
+
 
 ### Example 3
 
-[config3.txt](https://github.com/user-attachments/files/21334083/config3.txt)
+- **Changed functions:** 
+```python
+def getFrequencies():
+    return tuple(range(20,16001,20))
+```
 
-<img width="1280" height="512" alt="Drawing3" src="https://github.com/user-attachments/assets/637cbfea-b076-4ff8-967a-002871b59f0a" />
+- **Description:** We can easily change the number of bars. Instead of manually specifying a list of frequencies, we can simply use code to generate a large number of frequency values, which directly translates to the number of bars on the screen.
+In this case, we get 800 values ranging from 20 Hz to 16,000 Hz in steps of 20.
+- **Picture:**  <img width="1280" height="512" alt="Drawing3" src="https://github.com/user-attachments/assets/637cbfea-b076-4ff8-967a-002871b59f0a" />
+
+- **Config:** [config3.txt](https://github.com/user-attachments/files/21334083/config3.txt)
+
+
 
 ### Example 4
 
