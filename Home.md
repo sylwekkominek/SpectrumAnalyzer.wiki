@@ -182,4 +182,70 @@ It defines window sizes, sampling parameters, colors, and shader code for visual
 - **Description:** The application first determines how many frequency bins are defined by the user, based on the number of frequencies provided by the getFrequencies() function. Then, it divides the screen into the same number of vertical bars — one for each frequency. Each bar is built using two triangles (6 vertices), which form a rectangle defined by 4 unique corner points in 2D space (x, y). These bars are then sent to the GPU with their initial positions. At this stage, all bars are evenly spaced and aligned. As the application analyzes the audio (or other signal) in real time, it calculates the power of each frequency. Based on this power, the height or vertical position of each bar is updated dynamically to reflect the current signal strength. The vertex shader updates the positions of the bar's corners depending on the signal’s power for that frequency. The GPU then fills in all the pixels between those corners by generating fragments — and each of these fragments is processed by the fragment shader. One of the values the fragment shader receives is calculatedPosition, which (in simplified terms) tells it how high up the current pixel is within its rectangle. This vertical position is used to control how the pixel will be colored. In addition, the shader receives vertColor values — these are colors assigned to each corner of the rectangle using application-side functions like getColorsOfRectangle() and getColorsOfDynamicMaxHoldRectangle(). The GPU automatically blends these colors across the surface of the rectangle, so each pixel gets its own color depending on where it lies. Inside the fragment shader, this blended color is combined with a vertical color gradient that transitions from blue → cyan → green → yellow → red, depending on the pixel’s height within the bar. This results in vibrant and informative color transitions that follow the signal in real time. Users can adjust the rectangle corner colors directly in the application to experiment with color effects. And because the shader computes colors for each pixel independently, there’s a lot of flexibility for customization. More advanced users can even edit the shader code to fully control how colors behave. All of this runs on the GPU, which executes the fragment shader for every pixel of every bar in parallel. This makes the visualization extremely fast and smooth — even when rendering many bars at once. This method not only results in dynamic and responsive visualizations, but also allows users to experiment and learn how shaders and GPU parallelism work in real-time graphics.
 
 ---
+# Playing with graphics
+
+### Example 1
+
+[config1.txt](https://github.com/user-attachments/files/21334024/config1.txt)
+<img width="1280" height="512" alt="Drawing1" src="https://github.com/user-attachments/assets/a0a98d55-c578-4493-80b8-421b9f5fcd9f" />
+
+### Example 2
+
+[config2.txt](https://github.com/user-attachments/files/21334082/config2.txt)
+
+<img width="1280" height="512" alt="Drawing2" src="https://github.com/user-attachments/assets/9d8eee9b-c61d-4ab5-9be1-9f8432b2af56" />
+
+### Example 3
+
+[config3.txt](https://github.com/user-attachments/files/21334083/config3.txt)
+
+<img width="1280" height="512" alt="Drawing3" src="https://github.com/user-attachments/assets/637cbfea-b076-4ff8-967a-002871b59f0a" />
+
+### Example 4
+
+[config4.txt](https://github.com/user-attachments/files/21334085/config4.txt)
+<img width="1280" height="512" alt="Drawing4" src="https://github.com/user-attachments/assets/2d335d9f-bd62-4553-8a23-9c8a3101c48f" />
+
+### Example 5
+
+[config5.txt](https://github.com/user-attachments/files/21334089/config5.txt)
+<img width="1280" height="512" alt="Drawing5" src="https://github.com/user-attachments/assets/f4b13022-1ce3-43c7-a0c1-5b8022aea58c" />
+
+### Example 6
+
+[config6.txt](https://github.com/user-attachments/files/21334091/config6.txt)
+
+<img width="1280" height="512" alt="Drawing" src="https://github.com/user-attachments/assets/66bbea29-bb68-4a5a-8b5c-c62f1b59ec6f" />
+
+
+### Example 7
+[config7.txt](https://github.com/user-attachments/files/21334093/config7.txt)
+
+<img width="1280" height="512" alt="Drawing7" src="https://github.com/user-attachments/assets/2e214e1c-819d-40e3-989c-540d3adf0ffe" />
+
+### Example 8
+
+[config8.txt](https://github.com/user-attachments/files/21334095/config8.txt)
+
+<img width="1280" height="512" alt="Drawing8" src="https://github.com/user-attachments/assets/1eda3a4c-d294-4e38-a600-6f1be60b10ca" />
+
+### Example 9
+
+[config9.txt](https://github.com/user-attachments/files/21334096/config9.txt)
+<img width="1280" height="512" alt="Drawing9" src="https://github.com/user-attachments/assets/53904a7e-c56d-415f-9025-e837c662fe0d" />
+
+### Example 10
+[config10.txt](https://github.com/user-attachments/files/21334097/config10.txt)
+<img width="1280" height="512" alt="Drawing10" src="https://github.com/user-attachments/assets/658b2872-8322-48d8-8670-0618fc5708af" />
+
+### Example 11
+[config11.txt](https://github.com/user-attachments/files/21334100/config11.txt)
+<img width="1280" height="512" alt="Drawing11" src="https://github.com/user-attachments/assets/88b65a2b-1f25-41e5-8a69-4ad573b9eaf9" />
+
+### Example 12
+
+[config12.txt](https://github.com/user-attachments/files/21334103/config12.txt)
+<img width="1280" height="512" alt="Drawing12" src="https://github.com/user-attachments/assets/d95c7e8b-ab8e-4e97-bc8c-0fe739dc295b" />
+
+
 
