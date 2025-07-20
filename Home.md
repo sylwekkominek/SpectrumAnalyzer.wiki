@@ -224,13 +224,72 @@ In this case, we get 800 values ranging from 20 Hz to 16,000 Hz in steps of 
 
 ### Example 4
 
-[config4.txt](https://github.com/user-attachments/files/21334085/config4.txt)
-<img width="1280" height="512" alt="Drawing4" src="https://github.com/user-attachments/assets/2d335d9f-bd62-4553-8a23-9c8a3101c48f" />
+- **Changed functions:** 
+```python
+def getFrequencies():
+    return tuple(range(50,4000,20))
+```
+- **Description:** A similar example to the previous one, but this time we generate a much smaller number of bars (198), using the same 20 Hz step but starting from a different value — 50 Hz.
+- **Picture:**  <img width="1280" height="512" alt="Drawing4" src="https://github.com/user-attachments/assets/2d335d9f-bd62-4553-8a23-9c8a3101c48f" />
+- **Config:** [config4.txt](https://github.com/user-attachments/files/21334085/config4.txt)
+
+
+
 
 ### Example 5
 
-[config5.txt](https://github.com/user-attachments/files/21334089/config5.txt)
-<img width="1280" height="512" alt="Drawing5" src="https://github.com/user-attachments/assets/f4b13022-1ce3-43c7-a0c1-5b8022aea58c" />
+- **Changed functions:** 
+```python
+#if you get errors after modification please find following log with error msg: "VS log:"
+def getAdvancedColorSettings():
+    return '''#version 330 core
+
+        in vec4 calculatedPosition;
+        in vec4 vertColor;
+        out vec4 Color;
+
+        void main()
+        {
+            Color = vertColor;
+
+        }
+        '''
+```
+
+- **Description:** This time, we modify the shader code (code running on the graphics card) so that it doesn’t change the colors but simply passes them through as received from the function:
+```python
+
+# Each rectangle consists of 2 triangles
+
+# 3_____ 2   2
+# |     /   /|
+# |    /   / |
+# |   /   /  |
+# |  /   /   |
+# | /   /    |
+# |/   /_____|
+# 0   0      1
+
+
+def getColorsOfRectangle(vertex):
+    match vertex:
+        case 0:
+            return (0.61, 0.61, 0.61,1)
+        case 1:
+            return (0,0,0,1)
+        case 2:
+            return (0,0,0,1)
+        case 3:
+            return (0.61, 0.61, 0.61,1)    
+```
+Each bar consists of two triangles because OpenGL renders shapes using triangles; nearly everything you draw is built from them. Case 0 corresponds to the color for the bottom-left corner, Case 1 for the bottom-right corner, Case 2 for the top-right corner, and Case 3 for the top-left corner. Colors between the vertices are interpolated by the graphics card, which means you only need to set the vertex colors, and the card will automatically calculate the colors in between.
+
+- **Picture:** <img width="1280" height="512" alt="Drawing5" src="https://github.com/user-attachments/assets/f4b13022-1ce3-43c7-a0c1-5b8022aea58c" />
+
+- **Config:** [config5.txt](https://github.com/user-attachments/files/21334089/config5.txt)
+
+
+
 
 ### Example 6
 
