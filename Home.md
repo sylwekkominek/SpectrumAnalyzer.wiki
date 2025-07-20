@@ -293,9 +293,46 @@ Each bar consists of two triangles because OpenGL renders shapes using triangles
 
 ### Example 6
 
-[config6.txt](https://github.com/user-attachments/files/21334091/config6.txt)
 
-<img width="1280" height="512" alt="Drawing" src="https://github.com/user-attachments/assets/66bbea29-bb68-4a5a-8b5c-c62f1b59ec6f" />
+- **Changed functions:** 
+```python
+
+def getFrequencies():
+    return (20,40,60,80,100,120,150,180,220,250,300,330,360,400,440, 480,520,560,600,720)
+
+
+# Each rectangle consists of 2 triangles
+
+# 3_____ 2   2
+# |     /   /|
+# |    /   / |
+# |   /   /  |
+# |  /   /   |
+# | /   /    |
+# |/   /_____|
+# 0   0      1
+
+def getColorsOfRectangle(vertex):
+    match vertex:
+        case 0:
+            return (1,0,0,1) #red
+        case 1:
+            return (0,0,1,1) #blue
+        case 2:
+            return (0,0,1,1) #blue
+        case 3:
+            return (1,0,0,1) #red
+```
+
+- **Description:** Similar to example 5, we have an edited getAdvancedColorSettings() function. Additionally, I reduced the number of frequencies/bars to make them larger on the screen using getFrequencies(). The getColorsOfRectangle() function now contains a different set of colors. The notation (1, 0, 0, 1) represents (Red, Green, Blue, Alpha), with values ranging from 0 to 1. You can see that both Case 0 (bottom-left corner) and Case 3 (top-left corner) are set to red. Since both vertices are red, no interpolation occurs between them — the color between those points remains solid red. Vertices for Case 1 (bottom-right) and Case 2 (top-right) are set to blue. Similarly, no color interpolation happens between them. This means the left side of the bar is red, and the right side is blue, so we can expect a gradual color transition between the left and right sides, as shown in the attached image.
+- **Picture:** <img width="1280" height="512" alt="Drawing" src="https://github.com/user-attachments/assets/66bbea29-bb68-4a5a-8b5c-c62f1b59ec6f" />
+
+
+- **Config:** 
+[config6.txt](https://github.com/user-attachments/files/21334091/config6.txt)
+  
+
+
 
 
 ### Example 7
