@@ -569,5 +569,33 @@ def getAdvancedColorSettings():
 - **Picture:** <img width="1280" height="512" alt="Drawing12" src="https://github.com/user-attachments/assets/d95c7e8b-ab8e-4e97-bc8c-0fe739dc295b" />
 - **Config:** [config12.txt](https://github.com/user-attachments/files/21334918/config12.txt)
 
+---
+# This is where the real fun starts
+
+You can simply copy and paste the contents of the getAdvancedColorSettings() function into ChatGPT and ask it to do something fancy. You don’t even have to understand the function — just ask and experiment with it. The animation changes over time, so you can see the effect evolve as it runs. Here’s what I got:
+
+### Example 13
+- **Picture:** <img width="1280" height="512" alt="Drawing13" src="https://github.com/user-attachments/assets/d0592877-32b5-414a-8963-7fd0da590757" />
+- **Config:** [config13.txt](https://github.com/user-attachments/files/21335020/config13.txt)
+
+### Example 14
+- **Picture:** <img width="1280" height="512" alt="Drawing14" src="https://github.com/user-attachments/assets/78be2ed1-ef67-4b6d-b01d-6ce9482d43c2" />
+- **Config:** [config14.txt](https://github.com/user-attachments/files/21335021/config14.txt)
+
+### Example 15
+- **Picture:** <img width="1280" height="512" alt="Drawing15" src="https://github.com/user-attachments/assets/3d1422b1-ce85-4334-ba17-655c9b6e149e" />
+- **Config:** [config15.txt](https://github.com/user-attachments/files/21335026/config15.txt)
+
+### Example 16
+- **Picture:** <img width="1280" height="512" alt="Drawing16" src="https://github.com/user-attachments/assets/3032b880-b481-41ac-8692-ac4809d5c088" />
+- **Config:** [config16.txt](https://github.com/user-attachments/files/21335027/config16.txt)
+
+### Example 17
+- **Picture:** <img width="1280" height="512" alt="Drawing17" src="https://github.com/user-attachments/assets/d4b41be7-b6b1-4d63-aa22-050c72a04e58" />
+- **Config:** [config17.txt](https://github.com/user-attachments/files/21335030/config17.txt)
+
+
+
+
 
 
